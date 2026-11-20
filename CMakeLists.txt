@@ -15,15 +15,36 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Sql PrintSupport 
 
 set(PROJECT_SOURCES
     src/main.cpp
+
     src/common/Session.h
     src/common/DBManager.h
     src/common/DBManager.cpp
     src/common/PDFGenerator.h
     src/common/PDFGenerator.cpp
-    # src/login/LoginWindow.h
-    # src/login/LoginWindow.cpp
-    # src/login/LoginWindow.ui
-    # etc.
+
+    src/login/LoginWindow.h
+    src/login/LoginWindow.cpp
+    src/login/LoginWindow.ui
+
+    src/admin/AdminWindow.h
+    src/admin/AdminWindow.cpp
+    src/admin/AdminWindow.ui
+
+    src/board/BoardWindow.h
+    src/board/BoardWindow.cpp
+    src/board/BoardWindow.ui
+
+    src/cashier/CashierWindow.h
+    src/cashier/CashierWindow.cpp
+    src/cashier/CashierWindow.ui
+
+    src/checkin/CheckInWindow.h
+    src/checkin/CheckInWindow.cpp
+    src/checkin/CheckInWindow.ui
+
+    src/gate/GateWindow.h
+    src/gate/GateWindow.cpp
+    src/gate/GateWindow.ui
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
