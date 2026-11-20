@@ -1,0 +1,7 @@
+*
+!.gitignore
+!CMakeLists.txt
+!README.md
+!config.example.ini
+!src/
+!src/**
