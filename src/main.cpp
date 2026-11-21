@@ -2,27 +2,21 @@
 #include <QMessageBox>
 #include <QSqlQuery>
 #include "common/DBManager.h"
+#include "login/LoginWindow.h"
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     if (!DBManager::instance().connectFromConfig("config.ini")) {
-        QMessageBox::critical(nullptr, "Ошибка подключения к БД",
+        QMessageBox::critical(nullptr, "Ошибка БД",
             "Не удалось подключиться к MySQL:\n\n" + DBManager::instance().lastError());
         return -1;
     }
 
-    QSqlQuery query(DBManager::instance().database());
-    QStringList rolesList;
-    if (query.exec("SELECT name FROM Roles")) {
-        while (query.next()) {
-            rolesList << query.value(0).toString();
-        }
+    LoginWindow loginWindow;
+    if (loginWindow.exec() == QDialog::Accepted) {
+        UserSession session = loginWindow.getSession();
+        QMessageBox::information(nullptr, "Успех",
+            QString("Вошёл: %1\nРоль: %2").arg(session.fullName, session.roleName));
     }
-
-    QMessageBox::information(nullptr, "Успех!",
-        "Подключение к базе airport_management установлено!\n\n"
-        "Роли из таблицы Roles: " + rolesList.join(", "));
-
-    return 0;
 }
