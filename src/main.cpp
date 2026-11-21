@@ -1,17 +1,28 @@
 #include <QApplication>
 #include <QMessageBox>
-#include <QSqlDatabase>
+#include <QSqlQuery>
+#include "common/DBManager.h"
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    QStringList drivers = QSqlDatabase::drivers();
-    bool hasMysql = drivers.contains("QMYSQL");
+    if (!DBManager::instance().connectFromConfig("config.ini")) {
+        QMessageBox::critical(nullptr, "Ошибка подключения к БД",
+            "Не удалось подключиться к MySQL:\n\n" + DBManager::instance().lastError());
+        return -1;
+    }
 
-    QString msg = "Проект успешно собран!\n\n";
-    msg += "Доступные драйверы БД: " + drivers.join(", ") + "\n";
-    msg += (hasMysql ? "Драйвер QMYSQL найден!" : "Драйвер QMYSQL НЕ найден!");
+    QSqlQuery query(DBManager::instance().database());
+    QStringList rolesList;
+    if (query.exec("SELECT name FROM Roles")) {
+        while (query.next()) {
+            rolesList << query.value(0).toString();
+        }
+    }
 
-    QMessageBox::information(nullptr, "Тест окружения", msg);
+    QMessageBox::information(nullptr, "Успех!",
+        "Подключение к базе airport_management установлено!\n\n"
+        "Роли из таблицы Roles: " + rolesList.join(", "));
+
     return 0;
 }
