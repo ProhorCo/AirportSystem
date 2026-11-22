@@ -33,6 +33,10 @@ bool DBManager::connectFromConfig(const QString& configFileName) {
     QString password = settings.value("password", "").toString();
     settings.endGroup();
 
+    settings.beginGroup("Airport");
+    m_baseAirport = settings.value("base_iata", "MSQ").toString().trimmed().toUpper();
+    settings.endGroup();
+
     return connect(host, port, dbName, user, password);
 }
 
@@ -114,4 +118,8 @@ UserSession DBManager::authenticate(const QString& login, const QString& passwor
     }
 
     return session;
+}
+
+QString DBManager::getBaseAirport() const {
+    return m_baseAirport;
 }

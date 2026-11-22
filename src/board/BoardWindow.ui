@@ -6,13 +6,191 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>600</width>
-    <height>400</height>
+    <width>722</width>
+    <height>511</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Табло</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QWidget#BoardWindowClass {
+    background-color: #0B192C;
+    color: #F8FAFC;
+    font-family: &quot;Segoe UI&quot;, Arial, sans-serif;
+}
+
+QLabel {
+    color: #F8FAFC;
+    font-size: 22px;
+    font-weight: bold;
+    padding: 8px 12px;
+}
+
+QLabel#labelMode {
+    color: #FACC15;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+QLabel#labelClock {
+    color: #38BDF8;
+    font-size: 26px;
+    font-family: &quot;Consolas&quot;, &quot;Segoe UI&quot;, monospace;
+}
+
+QTableWidget {
+    background-color: #0F233C;
+    alternate-background-color: #132C4A;
+    color: #F1F5F9;
+    gridline-color: #1E3A5F;
+    border: none;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+QHeaderView::section {
+    background-color: #07111E;
+    color: #94A3B8;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 14px 8px;
+    border: none;
+    border-bottom: 2px solid #FACC15;
+}
+
+QTableWidget::item {
+    padding: 10px 8px;
+}</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout_2">
+   <item>
+    <layout class="QVBoxLayout" name="verticalLayout">
+     <item>
+      <layout class="QHBoxLayout" name="horizontalLayout">
+       <item>
+        <widget class="QLabel" name="labelAirport">
+         <property name="text">
+          <string>Минск MSQ</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="horizontalSpacer">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelMode">
+         <property name="text">
+          <string>Вылет</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="horizontalSpacer_2">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelClock">
+         <property name="text">
+          <string>00:00:00</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QTableWidget" name="tableBoard">
+       <property name="focusPolicy">
+        <enum>Qt::FocusPolicy::NoFocus</enum>
+       </property>
+       <property name="frameShape">
+        <enum>QFrame::Shape::NoFrame</enum>
+       </property>
+       <property name="editTriggers">
+        <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+       </property>
+       <property name="alternatingRowColors">
+        <bool>true</bool>
+       </property>
+       <property name="selectionMode">
+        <enum>QAbstractItemView::SelectionMode::NoSelection</enum>
+       </property>
+       <property name="columnCount">
+        <number>7</number>
+       </property>
+       <property name="supportedDragActions">
+        <set>Qt::DropAction::IgnoreAction</set>
+       </property>
+       <attribute name="verticalHeaderVisible">
+        <bool>false</bool>
+       </attribute>
+       <attribute name="verticalHeaderDefaultSectionSize">
+        <number>54</number>
+       </attribute>
+       <column>
+        <property name="text">
+         <string>Рейс</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
+         <string>Куда</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
+         <string>По расписанию</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
+         <string>Местное время</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
+         <string>Ожидается</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
+         <string>Гейт</string>
+        </property>
+       </column>
+       <column>
+        <property name="text">
+         <string>Статус</string>
+        </property>
+       </column>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
  </widget>
  <layoutdefault spacing="6" margin="11"/>
  <resources/>

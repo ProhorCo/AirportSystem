@@ -17,6 +17,8 @@ public:
 
     UserSession authenticate(const QString& login, const QString& password);
 
+    QString getBaseAirport() const;
+
 private:
     DBManager() = default;
     ~DBManager();
@@ -25,4 +27,5 @@ private:
 
     QSqlDatabase m_db;
     QString m_lastError;
+    QString m_baseAirport;
 };
