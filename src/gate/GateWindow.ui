@@ -147,7 +147,7 @@
         <item>
          <widget class="QStackedWidget" name="stackedWorkArea">
           <property name="currentIndex">
-           <number>1</number>
+           <number>0</number>
           </property>
           <widget class="QWidget" name="pageDeparture">
            <layout class="QVBoxLayout" name="verticalLayout_3">
