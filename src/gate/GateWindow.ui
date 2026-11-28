@@ -13,6 +13,195 @@
   <property name="windowTitle">
    <string>Гейт</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow, QWidget#centralWidget {
+			background-color: #dfdfdf;
+			font-family: &quot;Segoe UI&quot;, Arial, sans-serif;
+			font-size: 14px;
+			color: #0F172A;
+		}
+
+		/* Карточки левой и правой панелей */
+		QWidget#leftPanel, QWidget#rightPanel {
+			background-color: #eaeaea;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+		}
+
+		QSplitter::handle {
+			background-color: #CBD5E1;
+			width: 4px;
+			margin: 2px;
+			border-radius: 0px;
+		}
+		QSplitter::handle:hover {
+			background-color: #0284C7;
+		}
+
+		/* Заголовки в фирменном стиле LoginWindow */
+		QLabel#labelFlightsTitle {
+			color: #0F172A;
+			font-size: 15px;
+			font-weight: bold;
+			padding-bottom: 4px;
+		}
+		QLabel#labelFlightInfo {
+			color: #0284C7;
+			font-size: 18px;
+			font-weight: bold;
+			padding-bottom: 6px;
+			margin-bottom: 4px;
+			border-bottom: 2px solid #0284C7;
+		}
+		QLabel#labelFlightStats {
+			color: #0F172A;
+			font-size: 14px;
+			font-weight: bold;
+			background-color: #dfdfdf;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+			padding: 6px 12px;
+		}
+
+		/* Поля ввода и выпадающий список в стиле Win10 */
+		QLineEdit, QComboBox {
+			padding: 8px;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+			background-color: #eaeaea;
+			font-size: 14px;
+			color: #0F172A;
+			placeholder-text-color: #94A3B8;
+		}
+		QLineEdit:focus, QComboBox:focus {
+			border: 2px solid #0284C7;
+			background-color: #F8FAFC;
+		}
+		QComboBox#comboGate {
+			font-weight: bold;
+			min-width: 90px;
+		}
+		QComboBox::drop-down {
+			border: none;
+			width: 24px;
+		}
+		QComboBox QAbstractItemView {
+			border: 1px solid #0284C7;
+			border-radius: 0px;
+			background-color: #F8FAFC;
+			selection-background-color: #0284C7;
+			selection-color: #FFFFFF;
+			outline: 0;
+		}
+
+		/* Таблицы */
+		QTableView {
+			background-color: #F8FAFC;
+			alternate-background-color: #F1F5F9;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+			gridline-color: #E2E8F0;
+			color: #0F172A;
+			selection-background-color: #0284C7;
+			selection-color: #FFFFFF;
+			outline: 0;
+		}
+		QTableView::item {
+			padding: 6px 8px;
+		}
+		/* Сохраняем яркое синее выделение даже при потере фокуса */
+		QTableView::item:selected, QTableView::item:selected:!active {
+			background-color: #0284C7;
+			color: #FFFFFF;
+		}
+		QHeaderView::section {
+			background-color: #dfdfdf;
+			color: #0F172A;
+			font-weight: bold;
+			font-size: 13px;
+			padding: 8px;
+			border: none;
+			border-bottom: 2px solid #0284C7;
+			border-right: 1px solid #CBD5E1;
+			border-radius: 0px;
+		}
+
+		/* Обычные кнопки (Обновить, Очистить) */
+		QPushButton {
+			background-color: #eaeaea;
+			color: #0F172A;
+			border: 1px solid #CBD5E1;
+			font-weight: bold;
+			font-size: 14px;
+			border-radius: 0px;
+			padding: 8px 16px;
+		}
+		QPushButton:hover {
+			background-color: #CBD5E1;
+		}
+		QPushButton:pressed {
+			background-color: #94A3B8;
+		}
+		QPushButton:disabled {
+			background-color: #dfdfdf;
+			color: #94A3B8;
+			border: 1px solid #CBD5E1;
+		}
+
+		/* Главная синяя кнопка действия с рейсом (как loginButton) */
+		QPushButton#flightActionButton {
+			background-color: #0284C7;
+			color: white;
+			border: none;
+			font-weight: bold;
+			font-size: 14px;
+			border-radius: 0px;
+			padding: 8px 18px;
+		}
+		QPushButton#flightActionButton:hover {
+			background-color: #0369A1;
+		}
+		QPushButton#flightActionButton:disabled {
+			background-color: #94A3B8;
+			color: #F8FAFC;
+		}
+
+		/* Посадить на борт / Выдать багаж (зелёная) */
+		QPushButton#boardPassengerButton, QPushButton#claimBaggageButton {
+			background-color: #16A34A;
+			color: white;
+			border: none;
+			font-weight: bold;
+			font-size: 14px;
+			border-radius: 0px;
+			padding: 8px 20px;
+		}
+		QPushButton#boardPassengerButton:hover, QPushButton#claimBaggageButton:hover {
+			background-color: #15803D;
+		}
+
+		/* Снять с посадки / Отметить утерянным (красная) */
+		QPushButton#cancelBoardingButton, QPushButton#lostBaggageButton {
+			background-color: #DC2626;
+			color: white;
+			border: none;
+			font-weight: bold;
+			font-size: 14px;
+			border-radius: 0px;
+			padding: 8px 20px;
+		}
+		QPushButton#cancelBoardingButton:hover, QPushButton#lostBaggageButton:hover {
+			background-color: #B91C1C;
+		}
+
+		/* Статус-бар снизу */
+		QStatusBar {
+			background-color: #eaeaea;
+			color: #0F172A;
+			border-top: 1px solid #CBD5E1;
+			font-size: 13px;
+		}</string>
+  </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>

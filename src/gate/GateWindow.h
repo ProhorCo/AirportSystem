@@ -19,6 +19,14 @@ private slots:
 	void loadGates();
 	void loadFlights();
 	void onFlightSelected(const QModelIndex& current, const QModelIndex& previous);
+	void loadRightTable();
+	void selectFlightById(const int instanceId);
+
+	void onFlightActionClicked();
+	void onBoardPassengerClicked();
+	void onCancelBoardingClicked();
+	void onClaimBaggageClicked();
+	void onLostBaggageClicked();
 
 private:
 	Ui::GateWindowClass ui;
@@ -28,6 +36,7 @@ private:
 
 	int m_currentInstaceId = -1;
 	bool m_isDeparture = true;
+	QString m_currentFlightTitle;
 
 	QSqlQueryModel* m_flightsModel = nullptr;
 	QSqlQueryModel* m_manifestModel = nullptr;

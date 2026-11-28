@@ -18,7 +18,7 @@
     color: #ff0000;
 }
 QLabel#label {
-    color:#0284C7;
+    color: #0284C7;
     font-size: 18px;
     font-weight: bold;
     padding-bottom: 8px;
@@ -31,10 +31,10 @@ QDialog {
 QLineEdit {
     padding: 8px;
     border: 1px solid #CBD5E1;
-    border-radius: 6px;
+    border-radius: 0px;
     background-color: #eaeaea;
     font-size: 14px;
-	color: #0F172A;
+    color: #0F172A;
     placeholder-text-color: #94A3B8;
 }
 QLineEdit:focus {
@@ -45,7 +45,8 @@ QPushButton#loginButton {
     color: white;
     font-weight: bold;
     font-size: 14px;
-    border-radius: 6px;
+    border: none;
+    border-radius: 0px;
     padding: 8px;
 }
 QPushButton#loginButton:hover {
