@@ -13,24 +13,36 @@
   <property name="windowTitle">
    <string>Администратор</string>
   </property>
-  <widget class="QWidget" name="centralWidget"/>
-  <widget class="QMenuBar" name="menuBar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>600</width>
-     <height>21</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QToolBar" name="mainToolBar">
-   <attribute name="toolBarArea">
-    <enum>TopToolBarArea</enum>
-   </attribute>
-   <attribute name="toolBarBreak">
-    <bool>false</bool>
-   </attribute>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <item>
+     <widget class="QTabWidget" name="tabWidget">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="tabSchedule">
+       <attribute name="title">
+        <string>Расписание рейсов</string>
+       </attribute>
+      </widget>
+      <widget class="QWidget" name="tabRoutes">
+       <attribute name="title">
+        <string>Маршруты (Регулярные)</string>
+       </attribute>
+      </widget>
+      <widget class="QWidget" name="tabReferences">
+       <attribute name="title">
+        <string>Парк ВС и Аэропорты</string>
+       </attribute>
+      </widget>
+      <widget class="QWidget" name="tabStaff">
+       <attribute name="title">
+        <string>Персонал</string>
+       </attribute>
+      </widget>
+     </widget>
+    </item>
+   </layout>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
  </widget>
