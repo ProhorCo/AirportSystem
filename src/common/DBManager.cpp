@@ -54,6 +54,7 @@ bool DBManager::connect(const QString& host, int port, const QString& dbName,
     m_db.setDatabaseName(dbName);
     m_db.setUserName(user);
     m_db.setPassword(password);
+    m_db.setConnectOptions("MYSQL_OPT_CHARSET_NAME=utf8mb4");
 
     if (!m_db.open()) {
         m_lastError = m_db.lastError().text();
