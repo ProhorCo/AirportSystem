@@ -13,6 +13,225 @@
   <property name="windowTitle">
    <string>Администратор</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">
+		QMainWindow, QWidget#centralWidget, QDialog {
+			background-color: #dfdfdf;
+			font-family: &quot;Segoe UI&quot;, Arial, sans-serif;
+			font-size: 14px;
+			color: #0F172A;
+		}
+
+		/* Вкладки (QTabWidget) */
+		QTabWidget::pane {
+			border: 1px solid #CBD5E1;
+			border-top: 2px solid #0284C7;
+			background-color: #dfdfdf;
+			border-radius: 0px;
+		}
+		QTabBar::tab {
+			background-color: #eaeaea;
+			color: #0F172A;
+			border: 1px solid #CBD5E1;
+			border-bottom: none;
+			border-radius: 0px;
+			padding: 10px 20px;
+			margin-right: 2px;
+			font-weight: bold;
+			font-size: 14px;
+		}
+		QTabBar::tab:hover {
+			background-color: #CBD5E1;
+		}
+		QTabBar::tab:selected {
+			background-color: #0284C7;
+			color: #FFFFFF;
+			border-color: #0284C7;
+		}
+
+		/* Карточки-группы (QGroupBox) */
+		QGroupBox {
+			background-color: #eaeaea;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+			margin-top: 14px;
+			padding: 12px;
+			padding-top: 20px;
+			font-weight: bold;
+			font-size: 15px;
+			color: #0284C7;
+		}
+		QGroupBox::title {
+			subcontrol-origin: margin;
+			subcontrol-position: top left;
+			left: 10px;
+			padding: 2px 8px;
+			background-color: #eaeaea;
+			border: 1px solid #CBD5E1;
+			color: #0284C7;
+		}
+
+		/* Подписи полей */
+		QLabel {
+			color: #0F172A;
+			font-size: 14px;
+		}
+
+		/* Поля ввода, списки, даты, время и счётчики */
+		QLineEdit, QComboBox, QDateEdit, QTimeEdit, QDateTimeEdit, QSpinBox {
+			padding: 7px 8px;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+			background-color: #F8FAFC;
+			font-size: 14px;
+			color: #0F172A;
+			placeholder-text-color: #94A3B8;
+		}
+		QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QTimeEdit:focus, QDateTimeEdit:focus, QSpinBox:focus {
+			border: 2px solid #0284C7;
+			background-color: #FFFFFF;
+		}
+		QLineEdit:disabled, QComboBox:disabled, QDateEdit:disabled, QTimeEdit:disabled, QDateTimeEdit:disabled, QSpinBox:disabled {
+			background-color: #dfdfdf;
+			color: #94A3B8;
+		}
+		QComboBox::drop-down, QDateEdit::drop-down, QDateTimeEdit::drop-down {
+			border: none;
+			width: 24px;
+		}
+		QComboBox QAbstractItemView {
+			border: 1px solid #0284C7;
+			border-radius: 0px;
+			background-color: #F8FAFC;
+			selection-background-color: #0284C7;
+			selection-color: #FFFFFF;
+			outline: 0;
+		}
+
+		/* Чекбоксы */
+		QCheckBox {
+			spacing: 8px;
+			font-size: 14px;
+			color: #0F172A;
+		}
+		QCheckBox::indicator {
+			width: 16px;
+			height: 16px;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+			background-color: #F8FAFC;
+		}
+		QCheckBox::indicator:checked {
+			background-color: #0284C7;
+			border-color: #0284C7;
+		}
+
+		/* Таблицы */
+		QTableView {
+			background-color: #F8FAFC;
+			alternate-background-color: #F1F5F9;
+			border: 1px solid #CBD5E1;
+			border-radius: 0px;
+			gridline-color: #E2E8F0;
+			color: #0F172A;
+			selection-background-color: #0284C7;
+			selection-color: #FFFFFF;
+			outline: 0;
+		}
+		QTableView::item {
+			padding: 6px 8px;
+		}
+		QTableView::item:selected, QTableView::item:selected:!active {
+			background-color: #0284C7;
+			color: #FFFFFF;
+		}
+		QHeaderView::section {
+			background-color: #dfdfdf;
+			color: #0F172A;
+			font-weight: bold;
+			font-size: 13px;
+			padding: 8px;
+			border: none;
+			border-bottom: 2px solid #0284C7;
+			border-right: 1px solid #CBD5E1;
+			border-radius: 0px;
+		}
+
+		/* Обычные кнопки (Манифест пассажиров) */
+		QPushButton {
+			background-color: #eaeaea;
+			color: #0F172A;
+			border: 1px solid #CBD5E1;
+			font-weight: bold;
+			font-size: 14px;
+			border-radius: 0px;
+			padding: 8px 16px;
+		}
+		QPushButton:hover {
+			background-color: #CBD5E1;
+		}
+		QPushButton:pressed {
+			background-color: #94A3B8;
+		}
+
+		/* Зелёные кнопки: Добавление / Создание */
+		QPushButton#btnAddInstance,
+		QPushButton#btnAddRoute,
+		QPushButton#btnAddAircraft,
+		QPushButton#btnAddAirport,
+		QPushButton#btnAddEmployee {
+			background-color: #16A34A;
+			color: white;
+			border: none;
+		}
+		QPushButton#btnAddInstance:hover,
+		QPushButton#btnAddRoute:hover,
+		QPushButton#btnAddAircraft:hover,
+		QPushButton#btnAddAirport:hover,
+		QPushButton#btnAddEmployee:hover {
+			background-color: #15803D;
+		}
+
+		/* Синие кнопки: Обновление / Сохранение изменений */
+		QPushButton#btnUpdateInstance,
+		QPushButton#btnUpdateRoute,
+		QPushButton#btnUpdateAircraft,
+		QPushButton#btnUpdateAirport,
+		QPushButton#btnUpdateEmployee {
+			background-color: #0284C7;
+			color: white;
+			border: none;
+		}
+		QPushButton#btnUpdateInstance:hover,
+		QPushButton#btnUpdateRoute:hover,
+		QPushButton#btnUpdateAircraft:hover,
+		QPushButton#btnUpdateAirport:hover,
+		QPushButton#btnUpdateEmployee:hover {
+			background-color: #0369A1;
+		}
+
+		/* Красные кнопки: Удаление */
+		QPushButton#btnDeleteRoute,
+		QPushButton#btnDeleteAircraft,
+		QPushButton#btnDeleteAirport {
+			background-color: #DC2626;
+			color: white;
+			border: none;
+		}
+		QPushButton#btnDeleteRoute:hover,
+		QPushButton#btnDeleteAircraft:hover,
+		QPushButton#btnDeleteAirport:hover {
+			background-color: #B91C1C;
+		}
+
+		/* Статус-бар снизу */
+		QStatusBar {
+			background-color: #eaeaea;
+			color: #0F172A;
+			border-top: 1px solid #CBD5E1;
+			font-size: 13px;
+		}</string>
+  </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
@@ -578,7 +797,7 @@
         <item>
          <widget class="QGroupBox" name="groupBox_3">
           <property name="title">
-           <string>GroupBox</string>
+           <string>Параметры уч. записи</string>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_12">
            <item>
