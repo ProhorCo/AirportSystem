@@ -95,9 +95,8 @@
 			background-color: #dfdfdf;
 			color: #94A3B8;
 		}
-		QComboBox::drop-down, QDateEdit::drop-down, QDateTimeEdit::drop-down {
-			border: none;
-			width: 24px;
+		QComboBox::down-arrow:disabled, QDateEdit::down-arrow:disabled, QDateTimeEdit::down-arrow:disabled {
+			border-top-color: #94A3B8;
 		}
 		QComboBox QAbstractItemView {
 			border: 1px solid #0284C7;
@@ -229,6 +228,40 @@
 			background-color: #eaeaea;
 			color: #0F172A;
 			border-top: 1px solid #CBD5E1;
+			font-size: 13px;
+		}
+
+QCalendarWidget QTableView {
+			background-color: #F8FAFC;
+			selection-background-color: #0284C7;
+			selection-color: #FFFFFF;
+			gridline-color: #E2E8F0;
+			font-size: 13px;
+		}
+		QCalendarWidget QTableView::item {
+			padding: 0px;
+		}
+		QCalendarWidget QWidget#qt_calendar_navigationbar {
+			background-color: #0284C7;
+		}
+		QCalendarWidget QToolButton {
+			color: #FFFFFF;
+			background-color: transparent;
+			font-weight: bold;
+			font-size: 13px;
+			padding: 4px 8px;
+			border: none;
+		}
+		QCalendarWidget QToolButton:hover {
+			background-color: #0369A1;
+		}
+		QCalendarWidget QToolButton::menu-indicator {
+			image: none;
+		}
+		QCalendarWidget QSpinBox {
+			background-color: #F8FAFC;
+			color: #0F172A;
+			padding: 2px 4px;
 			font-size: 13px;
 		}</string>
   </property>
