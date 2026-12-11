@@ -16,7 +16,7 @@ signals:
     void logoutRequested();
 
 private slots:
-    // Вкладка 1: Рейсы и пассажир
+    // tab 1
     void loadFlights();
     void resetFlightFilters();
     void onFlightSelected(const QModelIndex& current, const QModelIndex& previous);
@@ -26,7 +26,7 @@ private slots:
     void onBookTicketClicked();
     void onSellTicketClicked();
 
-    // Вкладка 2: Управление билетами
+    // tab 2
     void loadTickets();
     void resetTicketFilters();
     void onTicketSelected(const QModelIndex& current, const QModelIndex& previous);

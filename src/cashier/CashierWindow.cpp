@@ -25,7 +25,6 @@ CashierWindow::CashierWindow(const UserSession& session, QWidget* parent)
         this->close();
         });
 
-    // Начальные значения дат и кнопок
     ui.flightDateEdit->setDate(QDate::currentDate());
     ui.birthDateEdit->setDate(QDate(1990, 1, 1));
     ui.payTicketButton->setEnabled(false);
@@ -60,7 +59,7 @@ void CashierWindow::setupTables() {
 }
 
 void CashierWindow::setupConnections() {
-    // Вкладка 1: Фильтры рейсов
+    // tab 1
     connect(ui.flightSearchEdit, &QLineEdit::textChanged, this, &CashierWindow::loadFlights);
     connect(ui.flightDateEdit, &QDateEdit::dateChanged, this, &CashierWindow::loadFlights);
     connect(ui.useDateCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
@@ -69,19 +68,17 @@ void CashierWindow::setupConnections() {
         });
     connect(ui.resetFlightFilterButton, &QPushButton::clicked, this, &CashierWindow::resetFlightFilters);
 
-    // Выбор рейса и тарифа
     connect(ui.flightsTableView->selectionModel(), &QItemSelectionModel::currentRowChanged,
         this, &CashierWindow::onFlightSelected);
     connect(ui.fareComboBox, &QComboBox::currentTextChanged, this, &CashierWindow::updateDefaultPrice);
 
-    // Пассажир и оформление
     connect(ui.findPassengerButton, &QPushButton::clicked, this, &CashierWindow::findPassengerByPassport);
     connect(ui.passportEdit, &QLineEdit::returnPressed, this, &CashierWindow::findPassengerByPassport);
     connect(ui.clearPassengerButton, &QPushButton::clicked, this, &CashierWindow::clearPassengerForm);
     connect(ui.bookTicketButton, &QPushButton::clicked, this, &CashierWindow::onBookTicketClicked);
     connect(ui.sellTicketButton, &QPushButton::clicked, this, &CashierWindow::onSellTicketClicked);
 
-    // Вкладка 2: Управление билетами
+    // tab 2
     connect(ui.searchTicketsButton, &QPushButton::clicked, this, &CashierWindow::loadTickets);
     connect(ui.ticketSearchEdit, &QLineEdit::returnPressed, this, &CashierWindow::loadTickets);
     connect(ui.ticketStatusComboBox, &QComboBox::currentTextChanged, this, &CashierWindow::loadTickets);
@@ -162,7 +159,6 @@ void CashierWindow::resetFlightFilters() {
 }
 
 void CashierWindow::onFlightSelected(const QModelIndex& current, const QModelIndex& previous) {
-    Q_UNUSED(previous);
     if (!current.isValid()) {
         m_selectedFlightInstanceId = -1;
         ui.selectedFlightLabel->setText("Не выбран");
@@ -264,7 +260,6 @@ void CashierWindow::processTicketSale(const QString& targetStatus) {
         return;
     }
     QSqlQuery query(db);
-    // 1. Проверяем, нет ли уже в БД пассажира с таким паспортом (если кассир не нажал "Найти")
     if (m_currentPassengerId == -1) {
         query.prepare("SELECT id FROM passengers WHERE passport_number = :passport");
         query.bindValue(":passport", passport);
@@ -272,12 +267,11 @@ void CashierWindow::processTicketSale(const QString& targetStatus) {
             m_currentPassengerId = query.value(0).toInt();
         }
     }
-    // 2. Создаём или обновляем пассажира
     if (m_currentPassengerId == -1) {
         query.prepare(R"(
-INSERT INTO passengers (passport_number, first_name, last_name, birth_date, email, phone)
-VALUES (:passport, :first_name, :last_name, :birth_date, :email, :phone)
-)");
+                    INSERT INTO passengers (passport_number, first_name, last_name, birth_date, email, phone)
+                    VALUES (:passport, :first_name, :last_name, :birth_date, :email, :phone)
+        )");
         query.bindValue(":passport", passport);
         query.bindValue(":first_name", firstName);
         query.bindValue(":last_name", lastName);
@@ -293,11 +287,11 @@ VALUES (:passport, :first_name, :last_name, :birth_date, :email, :phone)
     }
     else {
         query.prepare(R"(
-UPDATE passengers
-SET passport_number = :passport, first_name = :first_name, last_name = :last_name,
-birth_date = :birth_date, email = :email, phone = :phone
-WHERE id = :id
-)");
+                    UPDATE passengers
+                    SET passport_number = :passport, first_name = :first_name, last_name = :last_name,
+                       birth_date = :birth_date, email = :email, phone = :phone
+                    WHERE id = :id
+           )");
         query.bindValue(":passport", passport);
         query.bindValue(":first_name", firstName);
         query.bindValue(":last_name", lastName);
@@ -311,12 +305,11 @@ WHERE id = :id
             return;
         }
     }
-    // 3. Оформляем билет (сработает триггер trg_before_ticket_insert)
     QString ticketNum = generateTicketNumber();
     query.prepare(R"(
-INSERT INTO tickets (flight_instance_id, passenger_id, ticket_number, booking_datetime, fare_condition, price, status)
-VALUES (:instance_id, :passenger_id, :ticket_number, NOW(), :fare, :price, :status)
-)");
+                   INSERT INTO tickets (flight_instance_id, passenger_id, ticket_number, booking_datetime, fare_condition, price, status)
+                    VALUES (:instance_id, :passenger_id, :ticket_number, NOW(), :fare, :price, :status)
+    )");
     query.bindValue(":instance_id", m_selectedFlightInstanceId);
     query.bindValue(":passenger_id", m_currentPassengerId);
     query.bindValue(":ticket_number", ticketNum);
@@ -343,42 +336,42 @@ void CashierWindow::loadTickets() {
     QSqlDatabase db = DBManager::instance().database();
     QSqlQuery query(db);
     QString sql = R"(
-SELECT
-t.id,
-t.status AS raw_status,
-IFNULL(bp.has_boarded, 0) AS raw_boarded,
-IF(bp.ticket_id IS NOT NULL, 1, 0) AS raw_has_bp,
-t.ticket_number AS 'Номер билета',
-f.flight_number AS 'Рейс',
-DATE_FORMAT(fi.dep_date, '%d.%m.%Y') AS 'Дата',
-CONCAT(p.last_name, ' ', p.first_name) AS 'Пассажир',
-p.passport_number AS 'Паспорт',
-t.fare_condition AS 'Класс',
-t.price AS 'Цена (BYN)',
-CASE t.status
-WHEN 'booked'    THEN 'Забронирован'
-WHEN 'paid'      THEN 'Оплачен'
-WHEN 'cancelled' THEN 'Отменён'
-WHEN 'refunded'  THEN 'Возврат'
-ELSE t.status
-END AS 'Статус',
-CASE
-WHEN bp.has_boarded = 1 THEN 'На борту'
-WHEN bp.ticket_id IS NOT NULL THEN CONCAT('Зарег. (Место ', bp.seat_no, ')')
-ELSE 'Не зарегистрирован'
-END AS 'Регистрация'
-FROM tickets t
-JOIN passengers p ON t.passenger_id = p.id
-JOIN flights_instances fi ON t.flight_instance_id = fi.id
-JOIN flights f ON fi.flight_id = f.id
-LEFT JOIN boarding_passes bp ON t.id = bp.ticket_id
-WHERE 1=1
-)";
+                    SELECT
+                    t.id,
+                    t.status AS raw_status,
+                    IFNULL(bp.has_boarded, 0) AS raw_boarded,
+                    IF(bp.ticket_id IS NOT NULL, 1, 0) AS raw_has_bp,
+                    t.ticket_number AS 'Номер билета',
+                    f.flight_number AS 'Рейс',
+                    DATE_FORMAT(fi.dep_date, '%d.%m.%Y') AS 'Дата',
+                    CONCAT(p.last_name, ' ', p.first_name) AS 'Пассажир',
+                    p.passport_number AS 'Паспорт',
+                    t.fare_condition AS 'Класс',
+                    t.price AS 'Цена (BYN)',
+                    CASE t.status
+                    WHEN 'booked'    THEN 'Забронирован'
+                    WHEN 'paid'      THEN 'Оплачен'
+                    WHEN 'cancelled' THEN 'Отменён'
+                    WHEN 'refunded'  THEN 'Возврат'
+                    ELSE t.status
+                    END AS 'Статус',
+                    CASE
+                    WHEN bp.has_boarded = 1 THEN 'На борту'
+                    WHEN bp.ticket_id IS NOT NULL THEN CONCAT('Зарег. (Место ', bp.seat_no, ')')
+                    ELSE 'Не зарегистрирован'
+                    END AS 'Регистрация'
+                    FROM tickets t
+                    JOIN passengers p ON t.passenger_id = p.id
+                    JOIN flights_instances fi ON t.flight_instance_id = fi.id
+                    JOIN flights f ON fi.flight_id = f.id
+                    LEFT JOIN boarding_passes bp ON t.id = bp.ticket_id
+                    WHERE 1=1
+    )";
     QString search = ui.ticketSearchEdit->text().trimmed();
     if (!search.isEmpty()) {
         sql += R"( AND (t.ticket_number LIKE :search
-OR p.passport_number LIKE :search
-OR p.last_name LIKE :search) )";
+                    OR p.passport_number LIKE :search
+                       OR p.last_name LIKE :search) )";
     }
     QString statusFilter = ui.ticketStatusComboBox->currentText();
     if (statusFilter != "Все" && statusFilter != "All") {
@@ -397,7 +390,6 @@ OR p.last_name LIKE :search) )";
         return;
     }
     m_ticketsModel->setQuery(std::move(query));
-    // Скрываем служебные колонки (0..3)
     for (int col = 0; col <= 3; ++col) {
         ui.ticketsTableView->setColumnHidden(col, true);
     }
@@ -428,9 +420,7 @@ void CashierWindow::onTicketSelected(const QModelIndex& current, const QModelInd
     QString ticketNum = m_ticketsModel->index(row, 4).data().toString();
     QString passenger = m_ticketsModel->index(row, 7).data().toString();
     ui.ticketActionHintLabel->setText(QString("Выбран: %1 (%2)").arg(ticketNum, passenger));
-    // Оплатить можно только бронь
     ui.payTicketButton->setEnabled(m_selectedTicketStatus == "booked");
-    // Отменить/вернуть можно бронь или оплаченный билет, если пассажир ещё не на борту
     bool canCancelOrRefund = (m_selectedTicketStatus == "booked" || m_selectedTicketStatus == "paid") && !m_selectedTicketHasBoarded;
     ui.refundTicketButton->setEnabled(canCancelOrRefund);
 }
@@ -466,7 +456,6 @@ void CashierWindow::onRefundTicketClicked() {
         return;
     }
     QSqlQuery query(db);
-    // Если у пассажира был посадочный талон (но он ещё не на борту) — удаляем его
     if (m_selectedTicketHasBp) {
         query.prepare("DELETE FROM boarding_passes WHERE ticket_id = :id AND has_boarded = FALSE");
         query.bindValue(":id", m_selectedTicketId);
@@ -490,7 +479,7 @@ void CashierWindow::onRefundTicketClicked() {
         return;
     }
     statusBar()->showMessage(newStatus == "cancelled" ? "Бронь отменена." : "Возврат билета оформлен.", 4000);
-    loadFlights(); // Освободилось место — обновляем доступность на 1-й вкладке
+    loadFlights();
     loadTickets();
 }
 QString CashierWindow::generateTicketNumber() const {
