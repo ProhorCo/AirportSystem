@@ -29,28 +29,28 @@ AdminWindow::AdminWindow(const UserSession& session, QWidget* parent)
 	setupValidatorsAndDefaults();
 	setupTables();
 
-	// Статусы рейсов (строго по ENUM из БД)
+	// flights status
 	ui.cbInstStatus->addItems({
 		"scheduled", "check_in", "boarding", "departed", "arrived", "delayed", "cancelled"
 		});
 
-	// Чекбокс фактического времени (Вкладка 1)
+	// chekboxes TAB1
 	connect(ui.chkActualTimes, &QCheckBox::toggled, this, [this](bool checked) {
 		ui.dteActualDep->setEnabled(checked);
 		ui.dteActualArr->setEnabled(checked);
 		});
 
-	// Кнопки Вкладки 1 (Расписание)
+	// buttons TAB1
 	connect(ui.btnAddInstance, &QPushButton::clicked, this, &AdminWindow::onAddInstance);
 	connect(ui.btnUpdateInstance, &QPushButton::clicked, this, &AdminWindow::onUpdateInstance);
 	connect(ui.btnShowManifest, &QPushButton::clicked, this, &AdminWindow::onShowManifest);
 
-	// Кнопки Вкладки 2 (Маршруты)
+	// buttons TAB2
 	connect(ui.btnAddRoute, &QPushButton::clicked, this, &AdminWindow::onAddRoute);
 	connect(ui.btnUpdateRoute, &QPushButton::clicked, this, &AdminWindow::onUpdateRoute);
 	connect(ui.btnDeleteRoute, &QPushButton::clicked, this, &AdminWindow::onDeleteRoute);
 
-	// Кнопки Вкладки 3 (ВС и Аэропорты)
+	// buttons TAB3
 	connect(ui.btnAddAircraft, &QPushButton::clicked, this, &AdminWindow::onAddAircraft);
 	connect(ui.btnUpdateAircraft, &QPushButton::clicked, this, &AdminWindow::onUpdateAircraft);
 	connect(ui.btnDeleteAircraft, &QPushButton::clicked, this, &AdminWindow::onDeleteAircraft);
@@ -59,7 +59,7 @@ AdminWindow::AdminWindow(const UserSession& session, QWidget* parent)
 	connect(ui.btnUpdateAirport, &QPushButton::clicked, this, &AdminWindow::onUpdateAirport);
 	connect(ui.btnDeleteAirport, &QPushButton::clicked, this, &AdminWindow::onDeleteAirport);
 
-	// Кнопки Вкладки 4 (Персонал)
+	// buttons TAB4
 	connect(ui.btnAddEmployee, &QPushButton::clicked, this, &AdminWindow::onAddEmployee);
 	connect(ui.btnUpdateEmployee, &QPushButton::clicked, this, &AdminWindow::onUpdateEmployee);
 
@@ -69,18 +69,15 @@ AdminWindow::AdminWindow(const UserSession& session, QWidget* parent)
 AdminWindow::~AdminWindow() {}
 
 void AdminWindow::setupValidatorsAndDefaults() {
-	// Валидатор часового пояса строго по CHECK из БД
 	QRegularExpression rxTz("^UTC [+-]([0-9]|1[0-4])\\.(0|5|75)$");
 	ui.leApTimezone->setValidator(new QRegularExpressionValidator(rxTz, this));
 	ui.leApTimezone->setText("UTC +3.0");
 
-	// Диапазоны спинбоксов ВС
 	ui.sbTotalRows->setRange(1, 100);
 	ui.sbBusinessRows->setRange(0, 99);
 	ui.sbSeatsPerRow->setRange(2, 10);
 	ui.sbSeatsPerRow->setValue(6);
 
-	// Даты по умолчанию для расписания
 	ui.deInstDate->setDate(QDate::currentDate());
 	ui.dteActualDep->setDateTime(QDateTime::currentDateTime());
 	ui.dteActualArr->setDateTime(QDateTime::currentDateTime());
@@ -113,7 +110,6 @@ void AdminWindow::setupTables() {
 	configureView(ui.tvAirports, m_airportsModel);
 	configureView(ui.tvStaff, m_staffModel);
 
-	// Привязка выбора строк в таблицах
 	connect(ui.tvSchedule->selectionModel(), &QItemSelectionModel::currentRowChanged,
 		this, &AdminWindow::onScheduleRowChanged);
 	connect(ui.tvRoutes->selectionModel(), &QItemSelectionModel::currentRowChanged,
@@ -141,6 +137,7 @@ void AdminWindow::showDbError(const QSqlQuery& query, const QString& title) {
 		err = query.lastError().text();
 	}
 
+	// fix for russian errors
 	if (err.contains(QChar(0x00D0)) || err.contains(QChar(0x00D1))) {
 		err = QString::fromUtf8(err.toLatin1());
 	}
@@ -154,7 +151,7 @@ QString AdminWindow::hashPassword(const QString& plainPassword) const {
 }
 
 // =====================================================================
-// ВКЛАДКА 1: РАСПИСАНИЕ РЕЙСОВ (flights_instances + v_flight_load)
+// TAB 1
 // =====================================================================
 
 void AdminWindow::refreshSchedule() {
@@ -309,7 +306,7 @@ void AdminWindow::onShowManifest() {
 	dlg.exec();
 }
 // =====================================================================
-// ВКЛАДКА 2: МАРШРУТЫ (flights)
+// TAB 2
 // =====================================================================
 void AdminWindow::refreshRoutes() {
 	m_routesModel->setQuery(
@@ -402,7 +399,7 @@ void AdminWindow::onDeleteRoute() {
 	refreshComboBoxes();
 }
 // =====================================================================
-// ВКЛАДКА 3: ВОЗДУШНЫЕ СУДА (aircrafts)
+// TAB 3 (aircrafts)
 // =====================================================================
 void AdminWindow::refreshAircrafts() {
 	m_aircraftsModel->setQuery(
@@ -483,7 +480,7 @@ void AdminWindow::onDeleteAircraft() {
 	refreshComboBoxes();
 }
 // =====================================================================
-// ВКЛАДКА 3: АЭРОПОРТЫ (airports)
+// TAB 3 (airports)
 // =====================================================================
 void AdminWindow::refreshAirports() {
 	m_airportsModel->setQuery(
@@ -564,7 +561,7 @@ void AdminWindow::onDeleteAirport() {
 	refreshComboBoxes();
 }
 // =====================================================================
-// ВКЛАДКА 4: ПЕРСОНАЛ (employees)
+// TAB 4
 // =====================================================================
 void AdminWindow::refreshStaff() {
 	m_staffModel->setQuery(
@@ -650,17 +647,17 @@ void AdminWindow::onUpdateEmployee() {
 	refreshStaff();
 }
 // =====================================================================
-// ОБНОВЛЕНИЕ ВЫПАДАЮЩИХ СПИСКОВ (ComboBox)
+// ComboBox refreshing
 // =====================================================================
 void AdminWindow::refreshComboBoxes() {
 	QSqlDatabase db = DBManager::instance().database();
-	// 1. Роли
+	// 1. roles
 	ui.cbEmpRole->clear();
 	QSqlQuery qRoles("SELECT id, name FROM roles ORDER BY id", db);
 	while (qRoles.next()) {
 		ui.cbEmpRole->addItem(qRoles.value(1).toString(), qRoles.value(0));
 	}
-	// 2. Аэропорты
+	// 2. airports
 	ui.cbDepAirport->clear();
 	ui.cbArrAirport->clear();
 	QSqlQuery qAp("SELECT id, CONCAT(iata_code, ' — ', city, ' (', airport_name, ')') FROM airports ORDER BY iata_code", db);
@@ -668,13 +665,13 @@ void AdminWindow::refreshComboBoxes() {
 		ui.cbDepAirport->addItem(qAp.value(1).toString(), qAp.value(0));
 		ui.cbArrAirport->addItem(qAp.value(1).toString(), qAp.value(0));
 	}
-	// 3. Воздушные суда
+	// 3. aircrafts
 	ui.cbInstAircraft->clear();
 	QSqlQuery qAc("SELECT id, CONCAT(model, ' [', tail_number, ']') FROM aircrafts ORDER BY model", db);
 	while (qAc.next()) {
 		ui.cbInstAircraft->addItem(qAc.value(1).toString(), qAc.value(0));
 	}
-	// 4. Регулярные рейсы
+	// 4. InsttFlights
 	ui.cbInstFlight->clear();
 	QSqlQuery qFl(
 		"SELECT f.id, CONCAT(f.flight_number, ': ', dep.iata_code, ' -> ', arr.iata_code, "
