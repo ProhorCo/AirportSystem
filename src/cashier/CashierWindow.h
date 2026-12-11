@@ -19,4 +19,3 @@ private:
 
 	UserSession m_session;
 };
-
