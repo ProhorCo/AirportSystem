@@ -53,4 +53,7 @@ private:
     QString m_selectedTicketStatus;
     bool m_selectedTicketHasBoarded = false;
     bool m_selectedTicketHasBp = false;
+
+    double m_selectedFlightBasePrice = 0.0;
+    double m_calculatedTicketPrice = 0.0;
 };

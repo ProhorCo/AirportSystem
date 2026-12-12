@@ -83,6 +83,11 @@ void AdminWindow::setupValidatorsAndDefaults() {
 	ui.dteActualArr->setDateTime(QDateTime::currentDateTime());
 	ui.dteActualDep->setEnabled(false);
 	ui.dteActualArr->setEnabled(false);
+
+	ui.basePriceEdit->setRange(1.00, 99999.99);
+	ui.basePriceEdit->setDecimals(2);
+	ui.basePriceEdit->setSingleStep(10.0);
+	ui.basePriceEdit->setValue(250.00);
 }
 
 void AdminWindow::setupTables() {
@@ -160,12 +165,13 @@ void AdminWindow::refreshSchedule() {
 		"fi.dep_date AS 'Дата', "
 		"f.flight_number AS 'Рейс', "
 		"CONCAT(dep.iata_code, ' -> ', arr.iata_code) AS 'Маршрут', "
-		"TIME_FORMAT(f.scheduled_dep_time, '%H:%i') AS 'Вылет (план)', "
-		"TIME_FORMAT(f.scheduled_arr_time, '%H:%i') AS 'Прилёт (план)', "
+		"TIME_FORMAT(f.scheduled_dep_time, '%H:%i') AS 'Вылет', "
+		"TIME_FORMAT(f.scheduled_arr_time, '%H:%i') AS 'Прилёт', "
 		"COALESCE(fi.gate, '—') AS 'Гейт', "
 		"fi.status AS 'Статус', "
 		"CONCAT(a.model, ' [', a.tail_number, ']') AS 'Борт', "
 		"CONCAT(vl.sold_tickets, ' / ', vl.total_capacity) AS 'Загрузка', "
+		"fi.base_price AS 'Тариф', "
 		"fi.actual_dep_time, fi.actual_arr_time "
 		"FROM flights_instances fi "
 		"JOIN flights f ON fi.flight_id = f.id "
@@ -179,8 +185,8 @@ void AdminWindow::refreshSchedule() {
 	ui.tvSchedule->hideColumn(0);  // id
 	ui.tvSchedule->hideColumn(1);  // flight_id
 	ui.tvSchedule->hideColumn(2);  // aircraft_id
-	ui.tvSchedule->hideColumn(12); // actual_dep_time
-	ui.tvSchedule->hideColumn(13); // actual_arr_time
+	ui.tvSchedule->hideColumn(13); // actual_dep_time
+	ui.tvSchedule->hideColumn(14); // actual_arr_time
 	m_selectedInstanceId = -1;
 }
 
@@ -205,8 +211,10 @@ void AdminWindow::onScheduleRowChanged(const QModelIndex& current, const QModelI
 	QString status = m_scheduleModel->data(m_scheduleModel->index(row, 9)).toString();
 	ui.cbInstStatus->setCurrentText(status);
 
-	QVariant actDep = m_scheduleModel->data(m_scheduleModel->index(row, 12));
-	QVariant actArr = m_scheduleModel->data(m_scheduleModel->index(row, 13));
+	ui.basePriceEdit->setValue(m_scheduleModel->data(m_scheduleModel->index(row, 12)).toDouble());
+
+	QVariant actDep = m_scheduleModel->data(m_scheduleModel->index(row, 13));
+	QVariant actArr = m_scheduleModel->data(m_scheduleModel->index(row, 14));
 
 	if (!actDep.isNull() || !actArr.isNull()) {
 		ui.chkActualTimes->setChecked(true);
@@ -222,13 +230,14 @@ void AdminWindow::onAddInstance() {
 	QString gate = ui.leInstGate->text().trimmed().toUpper();
 
 	QSqlQuery q(DBManager::instance().database());
-	q.prepare("INSERT INTO flights_instances (flight_id, aircraft_id, dep_date, actual_dep_time, actual_arr_time, status, gate) "
-		"VALUES (:fid, :aid, :ddate, :adep, :aarr, :status, :gate)");
+	q.prepare("INSERT INTO flights_instances (flight_id, aircraft_id, dep_date, actual_dep_time, actual_arr_time, status, gate, base_price) "
+		"VALUES (:fid, :aid, :ddate, :adep, :aarr, :status, :gate, :price)");
 	q.bindValue(":fid", ui.cbInstFlight->currentData());
 	q.bindValue(":aid", ui.cbInstAircraft->currentData());
 	q.bindValue(":ddate", ui.deInstDate->date().toString("yyyy-MM-dd"));
 	q.bindValue(":status", ui.cbInstStatus->currentText());
 	q.bindValue(":gate", gate.isEmpty() ? QVariant() : gate);
+	q.bindValue(":price", ui.basePriceEdit->value());
 
 	if (ui.chkActualTimes->isChecked()) {
 		q.bindValue(":adep", ui.dteActualDep->dateTime().toString("yyyy-MM-dd HH:mm:ss"));
@@ -252,7 +261,7 @@ void AdminWindow::onUpdateInstance() {
 
 	QSqlQuery q(DBManager::instance().database());
 	q.prepare("UPDATE flights_instances SET flight_id = :fid, aircraft_id = :aid, dep_date = :ddate, "
-		"actual_dep_time = :adep, actual_arr_time = :aarr, status = :status, gate = :gate "
+		"actual_dep_time = :adep, actual_arr_time = :aarr, status = :status, gate = :gate, base_price = :price "
 		"WHERE id = :id");
 	q.bindValue(":fid", ui.cbInstFlight->currentData());
 	q.bindValue(":aid", ui.cbInstAircraft->currentData());
@@ -268,6 +277,7 @@ void AdminWindow::onUpdateInstance() {
 		q.bindValue(":adep", QVariant());
 		q.bindValue(":aarr", QVariant());
 	}
+	q.bindValue(":price", ui.basePriceEdit->value());
 	if (!q.exec()) {
 		showDbError(q);
 		return;

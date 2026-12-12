@@ -78,7 +78,7 @@
 		}
 
 		/* Поля ввода, списки, даты, время и счётчики */
-		QLineEdit, QComboBox, QDateEdit, QTimeEdit, QDateTimeEdit, QSpinBox {
+		QLineEdit, QComboBox, QDateEdit, QTimeEdit, QDateTimeEdit, QSpinBox, QDoubleSpinBox {
 			padding: 7px 8px;
 			border: 1px solid #CBD5E1;
 			border-radius: 0px;
@@ -270,7 +270,7 @@ QCalendarWidget QTableView {
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>3</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tabSchedule">
        <attribute name="title">
@@ -357,6 +357,27 @@ QCalendarWidget QTableView {
              </item>
              <item>
               <widget class="QComboBox" name="cbInstStatus"/>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_34">
+             <item>
+              <widget class="QLabel" name="label_26">
+               <property name="text">
+                <string>Базовая стоимость:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QDoubleSpinBox" name="basePriceEdit">
+               <property name="maximum">
+                <double>9999.989999999999782</double>
+               </property>
+               <property name="singleStep">
+                <double>10.000000000000000</double>
+               </property>
+              </widget>
              </item>
             </layout>
            </item>

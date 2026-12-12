@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>889</width>
-    <height>637</height>
+    <height>748</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -264,7 +264,7 @@ QCalendarWidget QSpinBox {
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="saleTab">
        <attribute name="title">
@@ -503,12 +503,9 @@ QCalendarWidget QSpinBox {
                 </widget>
                </item>
                <item>
-                <widget class="QDoubleSpinBox" name="priceSpinBox">
-                 <property name="maximum">
-                  <double>99999.990000000005239</double>
-                 </property>
-                 <property name="singleStep">
-                  <double>10.000000000000000</double>
+                <widget class="QLabel" name="priceLabel">
+                 <property name="text">
+                  <string>Рейс не выбран</string>
                  </property>
                 </widget>
                </item>

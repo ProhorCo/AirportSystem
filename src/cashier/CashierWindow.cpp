@@ -97,6 +97,7 @@ void CashierWindow::loadFlights() {
     QString sql = R"(
         SELECT
             v.instance_id,
+            fi.base_price,
             v.flight_number AS 'Рейс',
             CONCAT(v.dep_iata, ' (', v.dep_city, ') -> ', v.arr_iata, ' (', v.arr_city, ')') AS 'Маршрут',
             DATE_FORMAT(v.dep_date, '%d.%m.%Y') AS 'Дата',
@@ -146,9 +147,12 @@ void CashierWindow::loadFlights() {
 
     m_flightsModel->setQuery(std::move(query));
     ui.flightsTableView->setColumnHidden(0, true);
+    ui.flightsTableView->setColumnHidden(1, true);
 
     m_selectedFlightInstanceId = -1;
+    m_selectedFlightBasePrice = 0.0;
     ui.selectedFlightLabel->setText("Не выбран");
+    updateDefaultPrice();
 }
 
 void CashierWindow::resetFlightFilters() {
@@ -159,28 +163,36 @@ void CashierWindow::resetFlightFilters() {
 }
 
 void CashierWindow::onFlightSelected(const QModelIndex& current, const QModelIndex& previous) {
+    Q_UNUSED(previous);
     if (!current.isValid()) {
         m_selectedFlightInstanceId = -1;
+        m_selectedFlightBasePrice = 0.0;
         ui.selectedFlightLabel->setText("Не выбран");
+        updateDefaultPrice();
         return;
     }
 
     int row = current.row();
     m_selectedFlightInstanceId = m_flightsModel->index(row, 0).data().toInt();
-    QString flightNum = m_flightsModel->index(row, 1).data().toString();
-    QString route = m_flightsModel->index(row, 2).data().toString();
-    QString date = m_flightsModel->index(row, 3).data().toString();
+    m_selectedFlightBasePrice = m_flightsModel->index(row, 1).data().toDouble();
+    QString flightNum = m_flightsModel->index(row, 2).data().toString();
+    QString route = m_flightsModel->index(row, 3).data().toString();
+    QString date = m_flightsModel->index(row, 4).data().toString();
 
     ui.selectedFlightLabel->setText(QString("%1 | %2 (%3)").arg(flightNum, route, date));
+    updateDefaultPrice();
 }
 
 void CashierWindow::updateDefaultPrice() {
-    if (ui.fareComboBox->currentText() == "Business") {
-        ui.priceSpinBox->setValue(650.00);
+    if (m_selectedFlightInstanceId <= 0 || m_selectedFlightBasePrice <= 0.0) {
+        m_calculatedTicketPrice = 0.0;
+        ui.priceLabel->setText("—");
+        return;
     }
-    else {
-        ui.priceSpinBox->setValue(250.00);
-    }
+
+    double multiplier = (ui.fareComboBox->currentText() == "Business") ? 2.5 : 1.0;
+    m_calculatedTicketPrice = m_selectedFlightBasePrice * multiplier;
+    ui.priceLabel->setText(QString::number(m_calculatedTicketPrice, 'f', 2) + " BYN");
 }
 
 void CashierWindow::findPassengerByPassport() {
@@ -250,10 +262,6 @@ void CashierWindow::processTicketSale(const QString& targetStatus) {
         QMessageBox::warning(this, "Внимание", "Заполните обязательные поля: Паспорт, Фамилия и Имя.");
         return;
     }
-    if (ui.priceSpinBox->value() <= 0.0) {
-        QMessageBox::warning(this, "Внимание", "Стоимость билета должна быть больше нуля.");
-        return;
-    }
     QSqlDatabase db = DBManager::instance().database();
     if (!db.transaction()) {
         QMessageBox::critical(this, "Ошибка", "Не удалось открыть транзакцию БД.");
@@ -314,7 +322,6 @@ void CashierWindow::processTicketSale(const QString& targetStatus) {
     query.bindValue(":passenger_id", m_currentPassengerId);
     query.bindValue(":ticket_number", ticketNum);
     query.bindValue(":fare", ui.fareComboBox->currentText());
-    query.bindValue(":price", ui.priceSpinBox->value());
     query.bindValue(":status", targetStatus);
     if (!query.exec()) {
         db.rollback();
