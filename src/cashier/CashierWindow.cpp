@@ -322,6 +322,7 @@ void CashierWindow::processTicketSale(const QString& targetStatus) {
     query.bindValue(":passenger_id", m_currentPassengerId);
     query.bindValue(":ticket_number", ticketNum);
     query.bindValue(":fare", ui.fareComboBox->currentText());
+    query.bindValue(":price", m_calculatedTicketPrice);
     query.bindValue(":status", targetStatus);
     if (!query.exec()) {
         db.rollback();

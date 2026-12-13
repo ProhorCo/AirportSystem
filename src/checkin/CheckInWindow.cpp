@@ -5,6 +5,7 @@
 CheckInWindow::CheckInWindow(const UserSession& session, QWidget *parent)
 	: QMainWindow(parent), m_session(session) {
 	ui.setupUi(this);
+	this->showMaximized();
 
 	setWindowTitle("Стойка регистрации — " + m_session.fullName);
 	statusBar()->showMessage("Активная смена: " + m_session.fullName + " | БД: Подключено");
