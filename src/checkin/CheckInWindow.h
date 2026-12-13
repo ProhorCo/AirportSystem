@@ -50,7 +50,6 @@ private:
 
     QStandardItemModel* m_baggageModel = nullptr;
 
-    // Данные текущего выбранного рейса
     int m_selectedInstanceId = -1;
     QString m_selectedFlightNumber;
     QString m_selectedDepDate;
@@ -64,7 +63,6 @@ private:
     int m_businessRows = 0;
     int m_seatsPerRow = 6;
 
-    // Данные текущего выбранного пассажира
     int m_selectedTicketId = -1;
     QString m_selectedTicketNumber;
     QString m_selectedPassengerName;

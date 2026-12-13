@@ -14,7 +14,7 @@ CheckInWindow::CheckInWindow(const UserSession& session, QWidget* parent)
     : QMainWindow(parent), m_session(session) {
     ui.setupUi(this);
     this->showMaximized();
-    ui.splitter->setSizes({ 300, 450, 250 });
+    ui.splitter->setSizes({ 325, 440, 235 });
 
     setWindowTitle("Стойка регистрации — " + m_session.fullName);
     statusBar()->showMessage("Активная смена: " + m_session.fullName + " | БД: Подключено");
@@ -42,7 +42,7 @@ QString CheckInWindow::formatDbError(const QString& rawError) const {
 }
 
 void CheckInWindow::setupModels() {
-    // 1. Рейсы
+    // 1. flights
     m_flightsModel = new QStandardItemModel(this);
     m_flightsModel->setHorizontalHeaderLabels({ "ID", "Рейс", "Направление", "Вылет", "Гейт", "Статус" });
     m_flightsProxy = new QSortFilterProxyModel(this);
@@ -53,7 +53,7 @@ void CheckInWindow::setupModels() {
     ui.tblFlights->hideColumn(0);
     ui.tblFlights->horizontalHeader()->setStretchLastSection(true);
 
-    // 2. Пассажиры
+    // 2. passengers
     m_passengersModel = new QStandardItemModel(this);
     m_passengersModel->setHorizontalHeaderLabels({ "TicketID", "Билет", "Пассажир", "Паспорт", "Класс", "Место", "Статус" });
     m_passengersProxy = new QSortFilterProxyModel(this);
@@ -64,7 +64,7 @@ void CheckInWindow::setupModels() {
     ui.tblPassengers->hideColumn(0);
     ui.tblPassengers->horizontalHeader()->setStretchLastSection(true);
 
-    // 3. Багаж
+    // 3. baggage
     m_baggageModel = new QStandardItemModel(this);
     m_baggageModel->setHorizontalHeaderLabels({ "ID", "Багажная бирка", "Вес (кг)", "Статус" });
     ui.tblBaggage->setModel(m_baggageModel);
@@ -270,15 +270,15 @@ void CheckInWindow::onPassengerSelected() {
 }
 void CheckInWindow::populateAvailableSeats(const QString& fareCondition, const QString& currentSeat) {
     ui.cmbSeat->clear();
-    // Получаем все уже занятые места на этом рейсе
+
     QSet<QString> occupiedSeats;
     QSqlQuery q(DBManager::instance().database());
     q.prepare(R"(
-SELECT bp.seat_no
-FROM boarding_passes bp
-JOIN tickets t ON bp.ticket_id = t.id
-WHERE t.flight_instance_id = :instanceId
-)");
+            SELECT bp.seat_no
+            FROM boarding_passes bp
+            JOIN tickets t ON bp.ticket_id = t.id
+            WHERE t.flight_instance_id = :instanceId
+    )");
     q.bindValue(":instanceId", m_selectedInstanceId);
     if (q.exec()) {
         while (q.next()) {
@@ -288,11 +288,11 @@ WHERE t.flight_instance_id = :instanceId
     int startRow = (fareCondition == "Business") ? 1 : (m_businessRows + 1);
     int endRow = (fareCondition == "Business") ? m_businessRows : m_totalRows;
     if (startRow > endRow) return;
+
     const QString seatLetters = QString("ABCDEFGHJK").left(qBound(2, m_seatsPerRow, 10));
-    // Порядок букв в ряду от центра (маятник по горизонтали)
     QList<QChar> orderedLetters;
     int midCol = seatLetters.size() / 2;
-    for (int offset = 0; offset <= seatLetters.size(); ++offset) {
+    for (int offset = 0; offset <= seatLetters.size(); offset++) {
         if (offset == 0) {
             orderedLetters.append(seatLetters[midCol]);
         }
@@ -301,15 +301,14 @@ WHERE t.flight_instance_id = :instanceId
             if (midCol + offset < seatLetters.size()) orderedLetters.append(seatLetters[midCol + offset]);
         }
     }
-    // Порядок рядов от центра салона (маятник по вертикали)
+    
     QList<int> orderedRows;
     int midRow = (startRow + endRow) / 2;
     orderedRows.append(midRow);
-    for (int step = 1; (midRow - step >= startRow) || (midRow + step <= endRow); ++step) {
+    for (int step = 1; (midRow - step >= startRow) || (midRow + step <= endRow); step++) {
         if (midRow + step <= endRow) orderedRows.append(midRow + step);
         if (midRow - step >= startRow) orderedRows.append(midRow - step);
     }
-    // Формируем список свободных мест: первым идёт оптимальное место маятника
     if (!currentSeat.isEmpty()) {
         ui.cmbSeat->addItem(currentSeat);
     }
@@ -325,7 +324,7 @@ WHERE t.flight_instance_id = :instanceId
 }
 void CheckInWindow::onAutoSeatClicked() {
     if (ui.cmbSeat->count() > 0) {
-        ui.cmbSeat->setCurrentIndex(0); // Первый элемент всегда оптимальный по маятнику
+        ui.cmbSeat->setCurrentIndex(0);
     }
 }
 void CheckInWindow::onIssueBoardingPass() {
@@ -333,9 +332,9 @@ void CheckInWindow::onIssueBoardingPass() {
     QString chosenSeat = ui.cmbSeat->currentText();
     QSqlQuery query(DBManager::instance().database());
     query.prepare(R"(
-INSERT INTO boarding_passes (ticket_id, seat_no, gate, has_boarded)
-VALUES (:ticketId, :seatNo, :gate, FALSE)
-)");
+                   INSERT INTO boarding_passes (ticket_id, seat_no, gate, has_boarded)
+                    VALUES (:ticketId, :seatNo, :gate, FALSE)
+    )");
     query.bindValue(":ticketId", m_selectedTicketId);
     query.bindValue(":seatNo", chosenSeat);
     query.bindValue(":gate", m_selectedGate.isEmpty() ? QVariant() : m_selectedGate);
@@ -418,7 +417,6 @@ void CheckInWindow::loadBaggageForTicket(int ticketId) {
 void CheckInWindow::onAddBaggage() {
     if (m_selectedTicketId <= 0) return;
     double weight = ui.spinBaggageWeight->value();
-    // Генерация уникальной бирки: MSQ + 6 цифр
     QString tag = QString("%1%2")
         .arg(DBManager::instance().getBaseAirport())
         .arg(QRandomGenerator::global()->bounded(100000, 999999));

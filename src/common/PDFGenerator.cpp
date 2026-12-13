@@ -62,7 +62,7 @@ bool PDFGenerator::generateAndOpenBoardingPass(const BoardingPassData& data, QSt
                                 <div class="val">%3</div>
                             </td>
                             <td bgcolor="#FFFFFF">
-                                <div class="lbl">Документ / Passport</div>
+                                <div class="lbl">Паспорт / Passport</div>
                                 <div class="val">%4</div>
                             </td>
                         </tr>
