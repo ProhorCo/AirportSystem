@@ -13,10 +13,205 @@
   <property name="windowTitle">
    <string>Регистрация</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow, QWidget#centralWidget, QDialog {
+	background-color: #dfdfdf;
+	font-family: &quot;Segoe UI&quot;, Arial, sans-serif;
+	font-size: 14px;
+	color: #0F172A;
+}
+
+/* Разделитель панелей (QSplitter) */
+QSplitter::handle {
+	background-color: #CBD5E1;
+}
+QSplitter::handle:horizontal {
+	width: 2px;
+}
+QSplitter::handle:hover {
+	background-color: #0284C7;
+}
+
+/* Карточки-группы (QGroupBox) */
+QGroupBox {
+	background-color: #eaeaea;
+	border: 1px solid #CBD5E1;
+	border-radius: 0px;
+	margin-top: 14px;
+	padding: 12px;
+	padding-top: 20px;
+	font-weight: bold;
+	font-size: 15px;
+	color: #0284C7;
+}
+QGroupBox::title {
+	subcontrol-origin: margin;
+	subcontrol-position: top left;
+	left: 10px;
+	padding: 2px 8px;
+	background-color: #eaeaea;
+	border: 1px solid #CBD5E1;
+	color: #0284C7;
+}
+
+/* Подписи полей и заголовки колонок */
+QLabel {
+	color: #0F172A;
+	font-size: 14px;
+}
+
+/* Поля ввода, списки и счётчики */
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {
+	padding: 7px 8px;
+	border: 1px solid #CBD5E1;
+	border-radius: 0px;
+	background-color: #F8FAFC;
+	font-size: 14px;
+	color: #0F172A;
+	placeholder-text-color: #94A3B8;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+	border: 2px solid #0284C7;
+	background-color: #FFFFFF;
+}
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {
+	background-color: #dfdfdf;
+	color: #94A3B8;
+}
+QComboBox::down-arrow:disabled {
+	border-top-color: #94A3B8;
+}
+QComboBox QAbstractItemView {
+	border: 1px solid #0284C7;
+	border-radius: 0px;
+	background-color: #F8FAFC;
+	selection-background-color: #0284C7;
+	selection-color: #FFFFFF;
+	outline: 0;
+}
+
+/* Таблицы */
+QTableView {
+	background-color: #F8FAFC;
+	alternate-background-color: #F1F5F9;
+	border: 1px solid #CBD5E1;
+	border-radius: 0px;
+	gridline-color: #E2E8F0;
+	color: #0F172A;
+	selection-background-color: #0284C7;
+	selection-color: #FFFFFF;
+	outline: 0;
+}
+QTableView::item {
+	padding: 6px 8px;
+}
+QTableView::item:selected, QTableView::item:selected:!active {
+	background-color: #0284C7;
+	color: #FFFFFF;
+}
+QHeaderView::section {
+	background-color: #dfdfdf;
+	color: #0F172A;
+	font-weight: bold;
+	font-size: 13px;
+	padding: 8px;
+	border: none;
+	border-bottom: 2px solid #0284C7;
+	border-right: 1px solid #CBD5E1;
+	border-radius: 0px;
+}
+
+/* Обычные кнопки (Обновить, Авто) */
+QPushButton {
+	background-color: #eaeaea;
+	color: #0F172A;
+	border: 1px solid #CBD5E1;
+	font-weight: bold;
+	font-size: 14px;
+	border-radius: 0px;
+	padding: 8px 16px;
+}
+QPushButton:hover {
+	background-color: #CBD5E1;
+}
+QPushButton:pressed {
+	background-color: #94A3B8;
+}
+QPushButton:disabled {
+	background-color: #dfdfdf;
+	color: #94A3B8;
+	border: 1px solid #CBD5E1;
+}
+
+/* Зелёные кнопки: Регистрация / Добавление багажа */
+QPushButton#btnIssueBP,
+QPushButton#btnAddBaggage {
+	background-color: #16A34A;
+	color: #FFFFFF;
+	border: none;
+}
+QPushButton#btnIssueBP:hover,
+QPushButton#btnAddBaggage:hover {
+	background-color: #15803D;
+}
+QPushButton#btnIssueBP:disabled,
+QPushButton#btnAddBaggage:disabled {
+	background-color: #dfdfdf;
+	color: #94A3B8;
+	border: 1px solid #CBD5E1;
+}
+
+/* Синяя кнопка: Печать посадочного талона (PDF) */
+QPushButton#btnPrintBP {
+	background-color: #0284C7;
+	color: #FFFFFF;
+	border: none;
+}
+QPushButton#btnPrintBP:hover {
+	background-color: #0369A1;
+}
+QPushButton#btnPrintBP:disabled {
+	background-color: #dfdfdf;
+	color: #94A3B8;
+	border: 1px solid #CBD5E1;
+}
+
+/* Красные кнопки: Аннулирование талона / Удаление багажа */
+QPushButton#btnCancelBP,
+QPushButton#btnRemoveBaggage {
+	background-color: #DC2626;
+	color: #FFFFFF;
+	border: none;
+}
+QPushButton#btnCancelBP:hover,
+QPushButton#btnRemoveBaggage:hover {
+	background-color: #B91C1C;
+}
+QPushButton#btnCancelBP:disabled,
+QPushButton#btnRemoveBaggage:disabled {
+	background-color: #dfdfdf;
+	color: #94A3B8;
+	border: 1px solid #CBD5E1;
+}
+
+/* Статус-бар снизу */
+QStatusBar {
+	background-color: #eaeaea;
+	color: #0F172A;
+	border-top: 1px solid #CBD5E1;
+	font-size: 13px;
+}</string>
+  </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
      <widget class="QSplitter" name="splitter">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+        <horstretch>0</horstretch>
+        <verstretch>0</verstretch>
+       </sizepolicy>
+      </property>
       <property name="orientation">
        <enum>Qt::Orientation::Horizontal</enum>
       </property>
@@ -51,6 +246,9 @@
          <widget class="QTableView" name="tblFlights">
           <property name="editTriggers">
            <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
           </property>
           <property name="selectionMode">
            <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
@@ -93,6 +291,9 @@
          <widget class="QTableView" name="tblPassengers">
           <property name="editTriggers">
            <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
           </property>
           <property name="selectionMode">
            <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
@@ -282,6 +483,9 @@
             <widget class="QTableView" name="tblBaggage">
              <property name="editTriggers">
               <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
              </property>
              <property name="selectionMode">
               <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
