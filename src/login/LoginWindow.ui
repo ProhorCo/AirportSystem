@@ -113,6 +113,9 @@ QPushButton#loginButton:hover {
    </item>
    <item>
     <widget class="QLineEdit" name="passwordEdit">
+     <property name="echoMode">
+      <enum>QLineEdit::EchoMode::Password</enum>
+     </property>
      <property name="placeholderText">
       <string>Пароль</string>
      </property>
